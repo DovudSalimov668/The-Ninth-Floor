@@ -1,0 +1,8 @@
+services:
+  - type: web
+    runtime: static
+    name: the-ninth-floor
+    branch: main
+    buildCommand: echo "Static game - no build step required"
+    staticPublishPath: ./game
+    autoDeployTrigger: commit
