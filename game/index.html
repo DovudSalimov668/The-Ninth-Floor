@@ -39,9 +39,15 @@ button{touch-action:manipulation}
 <div id="overlay"><div id="panel"><h1>THE NINTH FLOOR</h1><p>A library has eleven levels. The public catalogue lists nine.<br>Something is moving below the archives.</p><p><b>COMPUTER:</b> WASD move · Mouse look · Shift run · F flashlight · E interact</p><p><b>PHONE:</b> Use the left joystick to move. Drag the open right side to look. Hold RUN to sprint; tap USE or LIGHT for actions. Landscape mode is recommended.</p><p>Find five lost pages, avoid the librarian, and discover what is kept beneath the building. The final register is on Floor 9.</p><button id="start">ENTER THE LIBRARY</button><p style="font-size:11px;color:#777">Headphones recommended · Save your progress by reaching the elevator</p></div></div>
 <div id="floors"><div id="floorbox"><h2 style="font-weight:normal;letter-spacing:4px">SERVICE LIFT</h2><p>Choose a floor. Some destinations are not on the public directory.</p><div id="floorgrid"></div><button id="closeLift">CLOSE</button></div></div>
 <div id="mobile"><div id="stick"><div id="nub"></div></div><div id="actions"><button id="runBtn">RUN</button><button id="useBtn">USE</button><button id="lightBtn">LIGHT</button></div></div><button id="pauseBtn" aria-label="Pause game">PAUSE</button>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
+
 <script>
 (()=>{
+const $=id=>document.getElementById(id);
+let scene,camera,renderer,clock,<script>
+(function(){
+  function startGameApp(){
+    (function(){
+
 const $=id=>document.getElementById(id);
 let scene,camera,renderer,clock,flashlight,ambient,player={x:0,z:8,y:0},yaw=0,pitch=0,keys={},started=false,flashOn=true,currentFloor=1,pages=0,hasKey=false,monster=null,monsterActive=false,gameOver=false,liftOpen=false,nearLift=false,nearPage=null,nearKey=false,nearExit=false,moveTouch={x:0,y:0},lookTouch=null,lastStep=0,heartbeat=0;
 const floors=[-2,-1,1,2,3,4,5,6,7,8,9],collected=new Set();
@@ -96,6 +102,31 @@ const stick=$('stick'),nub=$('nub');stick.addEventListener('pointerdown',e=>{sti
 function moveStick(e){let r=stick.getBoundingClientRect(),x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2),d=Math.min(34,Math.hypot(x,y)),a=Math.atan2(y,x);x=Math.cos(a)*d;y=Math.sin(a)*d;nub.style.transform='translate('+x+'px,'+y+'px)';moveTouch.x=x/34;moveTouch.y=y/34}
 $('useBtn').onclick=interact;$('lightBtn').onclick=()=>flashOn=!flashOn;$('runBtn').onpointerdown=e=>{e.preventDefault();$('runBtn').setPointerCapture(e.pointerId);keys.ShiftLeft=true};const stopRun=()=>keys.ShiftLeft=false;$('runBtn').onpointerup=stopRun;$('runBtn').onpointercancel=stopRun;$('runBtn').onlostpointercapture=stopRun;
 addEventListener('resize',()=>{if(camera&&renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}});
+    })();
+  }
+  function showEngineError(){
+    const panel=document.getElementById('panel');
+    if(panel){
+      panel.innerHTML='<h1>ENGINE UNAVAILABLE</h1><p>The 3D engine could not be downloaded. Check your internet connection or try again in a moment.</p><button id="retryEngine">RETRY</button>';
+      document.getElementById('retryEngine').onclick=function(){location.reload()};
+    }
+    const button=document.getElementById('start');
+    if(button) button.disabled=true;
+  }
+  const sources=[
+    'https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js',
+    'https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js'
+  ];
+  function loadEngine(index){
+    if(window.THREE){startGameApp();return;}
+    if(index>=sources.length){showEngineError();return;}
+    const script=document.createElement('script');
+    script.src=sources[index];
+    script.onload=function(){if(window.THREE)startGameApp();else loadEngine(index+1);};
+    script.onerror=function(){loadEngine(index+1);};
+    document.head.appendChild(script);
+  }
+  loadEngine(0);
 })();
 </script>
 </body></html>
